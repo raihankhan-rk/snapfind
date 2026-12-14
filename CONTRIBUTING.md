@@ -18,6 +18,10 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
+The macOS app lives in `macos/` (Swift, AppKit, no third-party code) and is
+built by `macos/build.sh` with only the Command Line Tools. Keep the
+extension minimal and sandboxed; searching belongs in the Rust CLI.
+
 Spotlight-dependent behaviour cannot run in CI (the index is usually disabled
 on runners), so keep logic in pure, unit-tested functions (`src/query.rs`,
 `src/rank.rs`) and keep the code that calls macOS thin.

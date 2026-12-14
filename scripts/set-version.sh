@@ -29,5 +29,7 @@ done
 
 sed -i.bak "s|archive/refs/tags/v[0-9][^\"]*\.tar\.gz|archive/refs/tags/v${version}.tar.gz|" packaging/homebrew/snapfind.rb
 rm packaging/homebrew/snapfind.rb.bak
+sed -i.bak "s|^  version \".*\"|  version \"${version}\"|" packaging/homebrew/snapfind-cask.rb
+rm packaging/homebrew/snapfind-cask.rb.bak
 
 echo "Set version to ${version}. Review with: git diff"

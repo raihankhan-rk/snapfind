@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>SnapFind</string>
+	<key>CFBundleExecutable</key>
+	<string>SnapFind</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.raihankhan-rk.snapfind</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>SnapFind</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>__VERSION__</string>
+	<key>CFBundleVersion</key>
+	<string>__VERSION__</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.raihankhan-rk.snapfind</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>snapfind</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<!-- No Dock icon or menu bar: the app only shows its search panel. -->
+	<key>LSUIElement</key>
+	<true/>
+	<!-- Shown the first time the shortcut asks Finder for its front folder. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>SnapFind asks Finder which folder its front window shows, so the keyboard shortcut can search that folder.</string>
+	<!-- Shown by macOS the first time SnapFind scans one of these folders. -->
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>SnapFind searches file names in this folder when you ask it to. Nothing leaves your Mac.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>SnapFind searches file names in this folder when you ask it to. Nothing leaves your Mac.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>SnapFind searches file names in this folder when you ask it to. Nothing leaves your Mac.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>SnapFind searches file names on this drive when you ask it to. Nothing leaves your Mac.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>SnapFind searches file names on this drive when you ask it to. Nothing leaves your Mac.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>MIT OR Apache-2.0</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSSupportsAutomaticTermination</key>
+	<true/>
+</dict>
+</plist>

@@ -56,9 +56,73 @@ jobs:
           path: dist/*.tar.gz
           if-no-files-found: error
 
+  app:
+    name: build SnapFind.app
+    runs-on: macos-15
+    env:
+      # Secrets cannot be tested in `if:` directly; expose whether they exist.
+      HAS_SIGNING: ${{ secrets.MACOS_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin && rustup default stable
+
+      - name: Import Developer ID certificate
+        if: env.HAS_SIGNING == 'true'
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain"
+          security list-keychains -d user -s "$keychain"
+
+      - name: Build
+        env:
+          SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          if [ "$HAS_SIGNING" != "true" ]; then
+            echo "::warning::No signing secrets: SnapFind.app is ad-hoc signed and will NOT pass Gatekeeper. Do not publish this draft to users."
+            unset SIGN_IDENTITY
+          fi
+          macos/build.sh
+
+      - name: Notarize
+        if: env.HAS_SIGNING == 'true'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          ditto -c -k --keepParent dist/SnapFind.app "$RUNNER_TEMP/notarize.zip"
+          xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" \
+            --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+          xcrun stapler staple dist/SnapFind.app
+          spctl --assess --type execute --verbose dist/SnapFind.app
+
+      - name: Package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: ditto -c -k --keepParent dist/SnapFind.app "dist/SnapFind-${TAG}.zip"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: dist/SnapFind-*.zip
+          if-no-files-found: error
+
   release:
     name: draft GitHub release
-    needs: build
+    needs: [build, app]
     runs-on: ubuntu-latest
     permissions:
       contents: write      # create the draft release
@@ -72,16 +136,18 @@ jobs:
 
       - name: Checksums
         working-directory: dist
-        run: sha256sum -- *.tar.gz | tee SHA256SUMS
+        run: sha256sum -- *.tar.gz *.zip | tee SHA256SUMS
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/*.tar.gz
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
 
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "${TAG}" dist/*.tar.gz dist/SHA256SUMS \
+          gh release create "${TAG}" dist/*.tar.gz dist/*.zip dist/SHA256SUMS \
             --repo "${GITHUB_REPOSITORY}" --draft --verify-tag --generate-notes --title "${TAG}"

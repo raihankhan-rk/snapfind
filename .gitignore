@@ -1,0 +1,9 @@
+/target
+.DS_Store
+/dist
+# Binaries are placed into the npm platform packages only during release.
+/npm/*/bin/snapfind
+/npm/snapfind-*/bin/
+/npm/*/README.md
+/npm/*/LICENSE-*
+*.tgz

@@ -1,0 +1,30 @@
+[package]
+name = "snapfind"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Blazing-fast, smarter file search for macOS, built on the Spotlight index Finder already keeps."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/raihankhan-rk/snapfind"
+readme = "README.md"
+keywords = ["macos", "finder", "spotlight", "search", "cli"]
+categories = ["command-line-utilities", "filesystem"]
+# Only ship what is needed to build: keeps the published crate small and auditable.
+include = ["src/**/*.rs", "tests/**/*.rs", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "CHANGELOG.md"]
+
+[dependencies]
+# Kept deliberately tiny: one zero-dependency argument parser, nothing else.
+lexopt = "0.3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

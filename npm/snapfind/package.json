@@ -1,0 +1,36 @@
+{
+  "name": "snapfind",
+  "version": "0.1.0",
+  "description": "Blazing-fast, smarter file search for macOS, built on the Spotlight index Finder already keeps.",
+  "keywords": [
+    "macos",
+    "finder",
+    "spotlight",
+    "search",
+    "cli"
+  ],
+  "homepage": "https://github.com/raihankhan-rk/snapfind",
+  "bugs": "https://github.com/raihankhan-rk/snapfind/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raihankhan-rk/snapfind.git",
+    "directory": "npm/snapfind"
+  },
+  "license": "MIT OR Apache-2.0",
+  "bin": {
+    "snapfind": "bin/snapfind.js"
+  },
+  "files": [
+    "bin/snapfind.js"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "snapfind-darwin-arm64": "0.1.0",
+    "snapfind-darwin-x64": "0.1.0"
+  }
+}

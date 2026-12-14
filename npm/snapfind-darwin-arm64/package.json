@@ -1,0 +1,22 @@
+{
+  "name": "snapfind-darwin-arm64",
+  "version": "0.1.0",
+  "description": "The macOS arm64 binary for snapfind. Install \"snapfind\" instead of this package.",
+  "homepage": "https://github.com/raihankhan-rk/snapfind",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raihankhan-rk/snapfind.git",
+    "directory": "npm/snapfind-darwin-arm64"
+  },
+  "license": "MIT OR Apache-2.0",
+  "files": [
+    "bin/snapfind"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "preferUnplugged": true
+}

@@ -8,7 +8,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 /// Folder names whose contents are almost never what a person searches for.
-const NOISE_DIRS: &[&str] = &[
+pub const NOISE_DIRS: &[&str] = &[
     "node_modules",
     "bower_components",
     "__pycache__",
@@ -81,7 +81,7 @@ pub fn is_noise(path: &str, home: Option<&str>) -> bool {
 pub fn score(path: &str, terms: &[String], modified: Option<SystemTime>, now: SystemTime) -> i64 {
     let name = Path::new(path)
         .file_name()
-        .map(|n| n.to_string_lossy().to_lowercase())
+        .map(|n| crate::walk::fold(&n.to_string_lossy()))
         .unwrap_or_default();
     let stem = match name.rfind('.') {
         Some(i) if i > 0 => &name[..i],

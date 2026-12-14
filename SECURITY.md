@@ -21,8 +21,19 @@ otherwise.
 
 snapfind is designed to have a small attack surface:
 
-- No network access, telemetry, daemons or install scripts.
+- No network access, telemetry or install scripts. The only long-running
+  process is the optional, visible menu bar app that holds the shortcut.
+- The Finder extension runs in Apple's app sandbox with no extra
+  entitlements; it can only open a `snapfind://` link. The search panel
+  treats that link as untrusted input (it only selects a starting folder).
+- Nothing is injected into Finder and System Integrity Protection stays on.
+- The keyboard shortcut uses `RegisterEventHotKey`, which only reports that
+  one combination: no Accessibility or Input Monitoring permission, no
+  access to other keystrokes. Its only extra entitlement is Apple Events,
+  used for one read-only question to Finder (the front window's folder).
 - No `unsafe` Rust; one dependency (`lexopt`).
+- The folder scan never follows symlinks and never enters app bundles or
+  other packages.
 - External programs (`mdfind`, `open`, `defaults`, `killall`) are run by
   absolute path, without a shell, with user input passed as single arguments.
 - Search text is escaped before it is placed in a Spotlight query.

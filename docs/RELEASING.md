@@ -29,11 +29,13 @@ provenance attestation.
    `publish.yml` then verifies the checksums and attestations and publishes
    to npm and crates.io.
 
-5. Update the Homebrew tap:
+5. Update the Homebrew tap (formula for the CLI, cask for the app):
 
    ```sh
    scripts/homebrew-formula.sh 0.2.0 > ../homebrew-tap/Formula/snapfind.rb
-   cd ../homebrew-tap && brew audit --strict --online snapfind && brew install --build-from-source snapfind
+   scripts/homebrew-cask.sh 0.2.0 > ../homebrew-tap/Casks/snapfind.rb
+   cd ../homebrew-tap
+   brew audit --strict --online --formula snapfind && brew audit --strict --online --cask snapfind
    git commit -am "snapfind 0.2.0" && git push
    ```
 
@@ -66,7 +68,18 @@ publishing and Homebrew all need to read the source.
    Users then install with `brew install raihankhan-rk/tap/snapfind`.
    Once snapfind is popular enough, it can be submitted to homebrew-core.
 
-5. **Optional: code signing.** Binaries installed through npm, Homebrew or
-   cargo are not quarantined by Gatekeeper, so signing is not required. If
-   you later offer direct downloads, sign and notarize them with a
-   Developer ID certificate.
+5. **Code signing for SnapFind.app (required for the cask).** The CLI
+   needs no signing (npm, Homebrew formulae and cargo do not quarantine
+   it), but SnapFind.app is downloaded as a zip, so it must be signed with
+   a Developer ID and notarized, and Homebrew rejects casks that fail
+   Gatekeeper. With an Apple Developer account ($99/year):
+
+   - Create a *Developer ID Application* certificate and export it as .p12.
+   - Create an app-specific password for your Apple ID.
+   - Add repository secrets: `MACOS_CERT_P12` (base64 of the .p12),
+     `MACOS_CERT_PASSWORD`, `MACOS_SIGN_IDENTITY` (e.g.
+     `Developer ID Application: Your Name (TEAMID)`), `APPLE_ID`,
+     `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD`.
+
+   Without these secrets `release.yml` still builds the app, ad-hoc signed,
+   and warns that the draft must not be published to users.
